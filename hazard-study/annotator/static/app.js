@@ -57,7 +57,10 @@ async function init() {
   };
   $("#login-set").onchange = kind; kind();
   $("#login-name").focus();
-  if (S.cfg.download) {       // a kit somebody downloaded: the ratings go back as a zip
+  if (S.cfg.download) {       // only the phone study: no choice of video set, no internal names
+    document.title = $("#login h1").textContent = "Hazard study"; $("#login-set-row").hidden = true;
+    $("#btn-logout").title = "Back to the first page";
+    // a kit somebody downloaded: the ratings go back as a zip
     $("#btn-export").textContent = "⤓ Save my ratings to send";
     document.querySelectorAll(".send-link").forEach((a) => { a.hidden = !S.cfg.upload_url; a.href = S.cfg.upload_url || "#"; });
     document.querySelectorAll(".only-download").forEach((x) => (x.hidden = false));
@@ -709,7 +712,7 @@ function sliderKey(e) {           // keys in the Test set; everything else is di
   if (k === "Escape") { e.preventDefault(); $("#help").hidden = true; if (S.playing) recToggle(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (k === "Enter" || k === " ") { e.preventDefault(); if (!e.repeat) recToggle(); }
-  else if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(k)) { e.preventDefault(); toast("Forward only: the video cannot be scrubbed in the Test set."); }
+  else if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(k)) { e.preventDefault(); toast("Forward only: the video cannot be moved back or skipped."); }
 }
 
 // ------------------------------------------------------------------ drawing

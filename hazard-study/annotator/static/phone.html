@@ -15,16 +15,27 @@
   <button id="j-same" hidden></button>
   <button id="j-new">I am new here</button>
   <div class="or">or, if you already have an ID</div>
-  <input id="j-id" placeholder="e.g. P007-K4" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16">
+  <input id="j-id" placeholder="Your ID" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24">
   <button id="j-go">Continue with my ID</button>
   <p id="j-err"></p>
+</div>
+
+<div id="create" hidden>
+  <h1>Choose your ID</h1>
+  <p>3 to 12 letters or numbers, easy for you to remember. Please do not use your full name. There is no password.</p>
+  <input id="c-id" placeholder="e.g. BLUE42" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16">
+  <button id="c-go">Create my ID</button>
+  <button id="c-back">Back</button>
+  <p id="c-err"></p>
 </div>
 
 <div id="welcome" hidden>
   <h1>Your ID is</h1>
   <div id="w-id"></div>
-  <p><b>Write it down or take a screenshot.</b> You need it to continue on another day or on another phone.</p>
-  <button id="w-ok">I have saved it</button>
+  <p id="w-note"></p>
+  <div id="w-how"><div id="w-pic"><i>▲</i><b></b><i>▼</i></div>
+    <p>Your slider goes <b>up and down</b>, not sideways.<br><b>Up</b> = more hazardous<br><b>Down</b> = safe</p></div>
+  <button id="w-ok">Got it</button>
 </div>
 
 <div id="main" hidden>
@@ -34,6 +45,7 @@
     <div id="fill"></div>
     <div id="thumb"></div>
     <div id="ticks"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+    <div id="lab-up">▲ more hazardous</div><div id="lab-down">▼ safe</div>
     <div id="value">0<small>%</small></div>
     <div id="cover" hidden></div>
   </div>
@@ -41,7 +53,7 @@
     <button id="b-play" disabled>▶ Start</button>
     <button id="b-stop">Stop for now</button>
   </div>
-  <p id="hint">Slide <b>up</b> when the scene feels more hazardous, <b>down</b> when it feels safe. Keep your thumb on the slider while the video plays. It starts at 0 for every video and moves once the video plays.</p>
+  <p id="hint">The slider goes <b>up and down</b>, not sideways. Slide <b>up</b> when the scene feels more hazardous, <b>down</b> when it feels safe. Keep your thumb on the slider while the video plays. It starts at 0 for every video and moves once the video plays.</p>
 </div>
 <script src="/static/phone.js"></script>
 </body>

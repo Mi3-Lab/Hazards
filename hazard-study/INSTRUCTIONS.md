@@ -10,6 +10,16 @@ To set up the program, follow the [README](README.md) first.
 - **Tinted road users or objects** (blue, orange, pink or another colour): the ones to pay attention to. The colour only
   tells them apart. It does **not** say how dangerous they are.
 
+## The slider goes up and down
+The slider on your phone is **vertical**: it moves **up and down, not sideways**.
+
+```
+   ▲  up    = more hazardous (100 at the top)
+   |
+   ▼  down  = safe           (0 at the bottom)
+```
+The lowest strip of the slider is all 0, so you can rest your thumb there while nothing is hazardous.
+
 ## What to rate
 Ask yourself all the time:
 
@@ -31,8 +41,8 @@ Ask yourself all the time:
 ## Step by step
 1. Sit where you can see the computer screen well and hold your phone comfortably in one hand.
 2. Press **Open the study screen** on the computer and scan the QR code with your phone's camera.
-3. On the phone, press **I am new here** the first time. **Write down your ID** (for example `P90001-ABC234`).
-   Next time, choose **Continue as ...** or type your ID.
+3. On the phone, press **I am new here** the first time and **choose your own ID**: 3 to 12 letters or numbers, for example
+   `BLUE42`. Please do not use your full name. There is no password. Next time, choose **Continue as ...** or type your ID.
 4. Put your thumb on the slider and press **Start** (on the phone, or Enter on the computer).
 5. **Look at the computer, not at the phone**, and move the slider while the clip plays.
 6. At the end the rating is saved and the next clip opens. Press **Start** again when you are ready.
@@ -58,10 +68,10 @@ Do not delete the study folder until the team confirms that the file arrived.
 ## Problems
 | Problem | What to do |
 |---|---|
-| The phone cannot open the page | Computer and phone must be on the same Wi-Fi. University Wi-Fi often blocks this: use home Wi-Fi or a hotspot. If a firewall asked, choose **Allow**. |
+| The phone cannot open the page | Turn off any VPN on the computer and the phone, start the program again and scan the new code. Computer and phone must be on the same Wi-Fi. University Wi-Fi often blocks this: use home Wi-Fi or a hotspot. If a firewall asked, choose **Allow**. |
 | "Trying again..." instead of a video | Check the internet connection. It continues by itself. |
 | The phone disconnects | The clip pauses. Unlock the phone and wait, or scan the QR code again and continue with your ID. |
-| You lost your ID | On the same phone it is offered as **Continue as ...**. It is also the name of a folder in `annotations`. |
+| You lost your ID | On the same phone it is offered as **Continue as ...**. It is also the first part of a folder name in `annotations`. |
 | The page is closed by accident | Start the program again and continue with your ID. |
 
 Anything else, or if a clip makes you uncomfortable: stop, and contact the study team.

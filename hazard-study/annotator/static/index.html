@@ -23,9 +23,9 @@
       </form>
     </div>
     <div id="login-local">
-    <label>Video set <select id="login-set"></select></label>
+    <label id="login-set-row">Video set <select id="login-set"></select></label>
     <label id="login-name-row">Your name <input id="login-name" autocomplete="off" placeholder="e.g. maria_lopez"></label>
-    <p id="login-study" class="muted" hidden>This opens the screen that plays the videos. Participants join with their phones and get an ID there.</p>
+    <p id="login-study" class="muted" hidden>This opens the screen that plays the videos. Participants join with their phones and choose an ID there.</p>
     <button id="login-btn" class="primary">Start annotating</button>
     <p id="login-err" class="err"></p>
     <p id="login-note" class="muted small">Your work is saved automatically on this computer under
@@ -109,7 +109,7 @@
         <p id="rec-state"></p>
         <button id="rec-toggle" class="primary">▶ Start (Enter)</button>
         <button id="rec-redo" class="small-btn" hidden>↺ Redo the previous video</button>
-        <p class="muted small">Move your phone slider <b>up</b> when the scene feels more hazardous and <b>down</b> when it feels
+        <p class="muted small">The slider on your phone goes <b>up and down</b>, not sideways. Move it <b>up</b> when the scene feels more hazardous and <b>down</b> when it feels
           safe. Everything finished is saved. You can stop at any time and continue later<span class="only-local"> with your ID</span>.</p>
       </div>
       <div class="block" id="whole-block">
@@ -194,7 +194,7 @@
         <li>Scan the QR code in the right panel with your phone's camera. Your phone becomes the slider. It can use Wi-Fi or mobile data.
             Do not share the code: it is only for you.</li>
         <li>Press <b>Start</b> (Enter). The video plays forward only.</li>
-        <li>While it plays, slide <b>up</b> when the scene feels more hazardous and <b>down</b> when it feels safe (0–100 %).</li>
+        <li>The slider goes <b>up and down</b>, not sideways. While the video plays, slide <b>up</b> when the scene feels more hazardous and <b>down</b> when it feels safe (0–100 %).</li>
         <li>At the end your rating is saved and the next video opens. A break is suggested from time to time.</li>
         <li>You can stop at any time: press <b>Stop for now</b> on the phone, then <b>Log out</b> here. Log in again later to continue.
             A video that was not finished is not saved and comes back later.</li>
@@ -203,11 +203,11 @@
         <li>Connect your phone to the <b>same Wi-Fi</b> as this computer and scan the QR code in the right panel. Several people can
             scan it: everybody is recorded separately. (If the phone cannot open the page, university Wi-Fi may be blocking it:
             use a phone <b>hotspot</b> for the computer and all phones.)</li>
-        <li>On the phone choose <b>I am new here</b> to get an ID, or enter the ID you already have. <b>Keep the ID</b>: it is the
+        <li>On the phone choose <b>I am new here</b> and choose your own ID, or enter the ID you already have. <b>Remember it</b>: it is the
             only way to continue on another day or phone.</li>
         <li>Press <b>Start</b> (Enter). The video plays forward only. With one phone, Start is also on the phone; with several,
             only this screen controls the video.</li>
-        <li>While it plays, slide <b>up</b> when the scene feels more hazardous and <b>down</b> when it feels safe (0–100 %).</li>
+        <li>The slider goes <b>up and down</b>, not sideways. While the video plays, slide <b>up</b> when the scene feels more hazardous and <b>down</b> when it feels safe (0–100 %).</li>
         <li>At the end the ratings are saved and the next video opens. The screen suggests a break from time to time. To stop,
             press <b>Stop for now</b> on the phone. A video that was not finished is not saved and comes back later.</li>
         <li>If a phone disconnects, the video pauses until it is back.</li>

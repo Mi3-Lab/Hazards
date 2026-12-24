@@ -15,7 +15,7 @@ from flask import Flask, abort, g, jsonify, request, send_file, send_from_direct
 
 import trackers
 
-TOOL_VERSION = "1.5"
+TOOL_VERSION = "1.6"
 HERE = Path(__file__).resolve().parent
 PKG = HERE.parent
 # A portable kit (make_kit.sh) has a number; its participants are numbered from <number>001, so that
@@ -419,18 +419,31 @@ def export(user):
 # Every participant gets an ID such as P007-K4 (number + two random characters, so that a typing
 # mistake does not open somebody else's work). No names are stored. All recordings of one
 # participant are in <out>/<ID>/<set>/<video>.json.
-PID_RE = re.compile(r"^P\d{3,}-(?:[A-Z2-9]{2}|[A-Z2-9]{6})$")
+# People can also choose the first part themselves (MARIA-7KQ2XA). The program adds six random characters,
+# so that two people who choose the same ID on different computers stay apart; on the same computer the
+# chosen part alone is enough to continue.
+PID_RE = re.compile(r"^(?:P\d{3,}-[A-Z2-9]{2}|[A-Z0-9]{3,12}-[A-Z2-9]{6})$")
 ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 PEOPLE_LOCK = threading.Lock()
 
 
-def new_participant():
+def plain_id(text):
+    return re.sub(r"[\s._-]", "", str(text or "")[:60]).upper()
+
+
+def new_participant(chosen=None):
     import secrets
+    if chosen is not None:
+        name = plain_id(chosen)
+        if not re.match(r"^[A-Z0-9]{3,12}$", name):
+            abort(400, "Use 3 to 12 letters or numbers (A-Z, 0-9).")
     with PEOPLE_LOCK:
         root = Path(ARGS.out)
         root.mkdir(parents=True, exist_ok=True)
-        used = [int(p.name[1:].split("-")[0]) for p in root.iterdir() if PID_RE.match(p.name)]
-        pid = f"P{max(used, default=KIT * 1000) + 1:03d}-" + "".join(secrets.choice(ABC) for _ in range(6 if DOWNLOAD else 2))
+        if chosen is not None and any(PID_RE.match(p.name) and name in (p.name.split("-")[0], plain_id(p.name)) for p in root.iterdir()):
+            abort(409, f"{name} already exists on this computer. If it is yours, go back and continue with it. Otherwise choose another one.")
+        used = [int(p.name[1:].split("-")[0]) for p in root.iterdir() if re.match(r"^P\d{3,}-", p.name) and PID_RE.match(p.name)]
+        pid = f"{name}-" + "".join(secrets.choice(ABC) for _ in range(6)) if chosen is not None else f"P{max(used, default=KIT * 1000) + 1:03d}-" + "".join(secrets.choice(ABC) for _ in range(6 if DOWNLOAD else 2))
         (root / pid).mkdir()
         with open(root / pid / "participant.json", "w", encoding="utf-8") as f:
             json.dump(dict(id=pid, created_utc=datetime.now(timezone.utc).isoformat(timespec="seconds")), f)
@@ -448,7 +461,12 @@ def tidy_pid(text):
 
 def known_participant(text):
     pid = tidy_pid(text)
-    return pid if pid and (Path(ARGS.out) / pid).is_dir() else None
+    if pid and (Path(ARGS.out) / pid).is_dir():
+        return pid
+    typed, root = plain_id(text), Path(ARGS.out)        # an ID somebody chose, with or without the added part
+    found = [p.name for p in root.iterdir() if p.is_dir() and PID_RE.match(p.name)
+             and (typed == plain_id(p.name) or (typed == p.name.split("-")[0] and len(p.name.split("-")[1]) == 6))] if typed and root.is_dir() else []
+    return found[0] if len(found) == 1 else None
 
 
 def rated(pid, vset):
@@ -564,7 +582,7 @@ def study_export():
     root = Path(ARGS.out)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        people = sorted(p for p in root.glob("P*") if PID_RE.match(p.name))
+        people = sorted(p for p in root.iterdir() if PID_RE.match(p.name))
         for d in people:
             for p in sorted(d.rglob("*.json")):
                 z.write(p, p.relative_to(root))
@@ -679,7 +697,7 @@ def phone_join(code):
     dev = str(j.get("dev") or "")[:40]
     if not dev:
         abort(400, "Reload this page.")
-    pid = s["owner"] if ONLINE else new_participant() if j.get("new") else known_participant(j.get("id"))
+    pid = s["owner"] if ONLINE else new_participant(j.get("name")) if j.get("new") else known_participant(j.get("id"))
     if pid is None:
         abort(400, "There is no participant with this ID. Check it and try again.")
     now = time.time()

@@ -28,12 +28,12 @@ async function post(what, body) {
 
 // ------------------------------------------------------------------ joining
 const home = code.length > 6;       // password-protected version: the QR code belongs to one logged-in participant
-const show = (id) => ["join", "welcome", "main"].forEach((x) => ($("#" + x).hidden = x !== id));
+const show = (id) => ["join", "create", "welcome", "main"].forEach((x) => ($("#" + x).hidden = x !== id));
 let joining = false;
 async function join(body) {
   if (joining) return;
-  joining = true; $("#j-err").textContent = "";
-  document.querySelectorAll("#join button").forEach((b) => (b.disabled = true));
+  joining = true; const err = $(body.new ? "#c-err" : "#j-err"); err.textContent = "";
+  document.querySelectorAll("#join button, #create button").forEach((b) => (b.disabled = true));
   try {
     const r = await post("join", body);
     if (!r.ok) throw new Error(r.d.description || `Error ${r.status}`);
@@ -41,14 +41,22 @@ async function join(body) {
     store(localStorage, "hz_id", P.id);            // offered next time on this phone
     store(sessionStorage, "hz_in", code + P.id);   // reloading this page goes straight back in
     $("#my-id").textContent = P.id;
-    if (body.new) { $("#w-id").textContent = P.id; show("welcome"); } else start();
+    if (body.new) {
+      const mine = P.id.split("-")[0];
+      $("#w-id").textContent = mine;
+      $("#w-note").innerHTML = `<b>Remember it.</b> To continue another day, use the same computer and type <b>${mine}</b>.<br><small>In your ratings it appears as ${P.id}.</small>`;
+      show("welcome");
+    } else start();
   } catch (e) {
-    $("#j-err").textContent = e instanceof TypeError ? (home ? "No connection. Try again." : "Cannot reach the computer. Are you on the same Wi-Fi?") : e.message;
+    err.textContent = e instanceof TypeError ? (home ? "No connection. Try again." : "Cannot reach the computer. Are you on the same Wi-Fi?") : e.message;
   }
   joining = false;
-  document.querySelectorAll("#join button").forEach((b) => (b.disabled = false));
+  document.querySelectorAll("#join button, #create button").forEach((b) => (b.disabled = false));
 }
-$("#j-new").onclick = () => join({ new: true });
+$("#j-new").onclick = () => { $("#c-err").textContent = ""; show("create"); $("#c-id").focus(); };
+$("#c-back").onclick = () => show("join");
+$("#c-go").onclick = () => { if ($("#c-id").value.trim()) join({ new: true, name: $("#c-id").value }); else $("#c-err").textContent = "Type an ID first."; };
+$("#c-id").onkeydown = (e) => { if (e.key === "Enter") $("#c-go").onclick(); };
 $("#j-go").onclick = () => { if ($("#j-id").value.trim()) join({ id: $("#j-id").value }); else $("#j-err").textContent = "Type your ID first."; };
 $("#j-id").onkeydown = (e) => { if (e.key === "Enter") $("#j-go").onclick(); };
 $("#j-same").onclick = () => join({ id: store(localStorage, "hz_id") });
@@ -57,19 +65,23 @@ function start() { show("main"); addSample(); wake(); renderValue(); render(); i
 
 // ------------------------------------------------------------------ slider
 const track = $("#track");
+// The lowest part of the track is all 0 and the highest part all 100, so that resting the thumb at the
+// bottom gives exactly 0 and both ends are easy to reach without looking. In between it is linear.
+const ZERO = 0.12, FULL = 0.06;
+const barAt = (v) => 100 * (v === 0 ? ZERO / 2 : ZERO + (v / 100) * (1 - ZERO - FULL));    // % of the track height
 // Every video starts with the slider at 0: it goes back by itself and can be moved once the video plays.
 const locked = () => !((P.desk.run || []).includes(P.id) && !P.desk.finished);
 function setFromY(clientY) {
   if (locked()) return;
   const r = track.getBoundingClientRect();
-  P.v = Math.round(Math.max(0, Math.min(100, ((r.bottom - clientY) / r.height) * 100)));
+  P.v = Math.round(Math.max(0, Math.min(100, (((r.bottom - clientY) / r.height - ZERO) / (1 - ZERO - FULL)) * 100)));
   addSample(); renderValue();
 }
 function renderValue() {
   const h = track.clientHeight;
-  $("#fill").style.height = P.v + "%";
+  $("#fill").style.height = barAt(P.v) + "%";
   $("#fill").style.setProperty("--h", h + "px");     // gradient spans the whole track, not just the fill
-  $("#thumb").style.bottom = P.v + "%";
+  $("#thumb").style.bottom = barAt(P.v) + "%";
   $("#value").innerHTML = `${P.v}<small>%</small>`;
 }
 track.addEventListener("pointerdown", (e) => { track.setPointerCapture(e.pointerId); setFromY(e.clientY); e.preventDefault(); });
@@ -162,6 +174,6 @@ document.addEventListener("visibilitychange", () => { if (P.id) wake(); });
     return;
   }
   const last = store(localStorage, "hz_id"), inside = store(sessionStorage, "hz_in");
-  if (last) { $("#j-same").hidden = false; $("#j-same").textContent = `Continue as ${last}`; $("#j-new").textContent = "I am somebody else, and new"; }
+  if (last) { $("#j-same").hidden = false; $("#j-same").textContent = `Continue as ${last.split("-")[1]?.length === 6 ? last.split("-")[0] : last}`; $("#j-new").textContent = "I am somebody else, and new"; }
   if (last && inside === code + last) join({ id: last });
 })();
