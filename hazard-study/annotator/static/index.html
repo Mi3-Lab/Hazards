@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hazard Annotator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚠</text></svg>">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login" class="overlay">
+  <div class="card login-card">
+    <h1>Hazard Annotator</h1>
+    <div id="login-online" hidden>
+      <form id="on-form">
+        <label>Your ID <input id="on-id" name="username" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="e.g. P007-K4"></label>
+        <label>Password <input id="on-pw" name="password" type="password" autocomplete="current-password" maxlength="40"></label>
+        <button id="on-btn" class="primary">Log in</button>
+        <p id="on-err" class="err"></p>
+        <p class="muted small">Use a laptop or desktop computer for this page. You also need a phone: it becomes your slider.</p>
+      </form>
+    </div>
+    <div id="login-local">
+    <label>Video set <select id="login-set"></select></label>
+    <label id="login-name-row">Your name <input id="login-name" autocomplete="off" placeholder="e.g. maria_lopez"></label>
+    <p id="login-study" class="muted" hidden>This opens the screen that plays the videos. Participants join with their phones and get an ID there.</p>
+    <button id="login-btn" class="primary">Start annotating</button>
+    <p id="login-err" class="err"></p>
+    <p id="login-note" class="muted small">Your work is saved automatically on this computer under
+      <code>annotations/&lt;your name&gt;/</code>. Log in with the same name to continue later.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MAIN ============ -->
+<div id="app" hidden>
+  <header>
+    <button id="btn-list" title="Video list">☰ Videos</button>
+    <button id="btn-prev" title="Previous video">◀</button>
+    <span id="video-title">–</span>
+    <button id="btn-next" title="Next video">▶</button>
+    <span id="progress" class="muted"></span>
+    <span class="spacer"></span>
+    <span id="save-state" class="muted">saved</span>
+    <span id="tracker-label" class="chip"></span>
+    <span id="user-label" class="chip"></span>
+    <button id="btn-export" title="Download all your annotations as a zip">⤓ Export</button>
+    <button id="btn-help" title="Keyboard shortcuts & instructions">?</button>
+    <button id="btn-logout" title="Switch user / set">⎋</button>
+  </header>
+
+  <aside id="video-list" hidden></aside>
+
+  <main>
+    <section id="viewer">
+      <div id="livebar" hidden>
+        <b>First pass · forward only</b>
+        <span id="live-lvls">
+          <button data-l="immediate" class="lv-immediate">Immediate (N)</button>
+          <button data-l="latent" class="lv-latent">Latent (L)</button>
+          <button data-l="latent_imaginative" class="lv-latent_imaginative">Imaginative (⇧L)</button>
+        </span>
+        <span id="live-state"></span>
+        <span class="spacer"></span>
+        <button id="live-start" class="primary">▶ Start (Enter)</button>
+        <button id="live-skip" title="Skip the first pass for this video and unlock scrubbing">Skip</button>
+      </div>
+      <div id="stage"><canvas id="canvas"></canvas><div id="loading">Loading video…</div></div>
+      <div id="controls">
+        <button id="b-start" title="First frame (Home)">⏮</button>
+        <button id="b-back10" title="-10 frames (Shift+←)">−10</button>
+        <button id="b-back1" title="-1 frame (←)">−1</button>
+        <button id="b-play" title="Play / pause (Space)">▶</button>
+        <button id="b-fwd1" title="+1 frame (→)">+1</button>
+        <button id="b-fwd10" title="+10 frames (Shift+→)">+10</button>
+        <button id="b-end" title="Last frame (End)">⏭</button>
+        <select id="speed" title="Playback speed">
+          <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option><option value="2">2×</option></select>
+        <span id="frame-info"></span>
+        <span class="spacer"></span>
+        <span id="hint" class="muted"></span>
+      </div>
+      <canvas id="timeline" title="Click/drag to seek. Click a row to select that hazard."></canvas>
+      <div id="legend">
+        <span><i class="lg man"></i>drawn box</span><span><i class="lg trk"></i>auto-tracked</span>
+        <span><i class="lg itp"></i>interpolated</span><span><i class="lg abs"></i>not visible</span>
+        <span><i class="lg mis"></i>missing box (inside onset–end)</span>
+      </div>
+      <div id="trackbar" hidden>
+        <span id="track-msg">Tracking…</span><progress id="track-prog" max="1" value="0"></progress>
+        <button id="track-cancel">Stop (Esc)</button>
+      </div>
+    </section>
+
+    <section id="panel">
+      <div class="block" id="slider-block">
+        <h3>Phones</h3>
+        <div id="pair">
+          <p class="small">On your phone<span class="only-local"> (same Wi-Fi as this computer)</span>, <b>scan this code</b> with the camera:</p>
+          <img id="pair-qr" alt="QR code">
+          <select id="pair-url" title="If the phone cannot open the page, try another address"></select>
+          <p id="pair-msg" class="muted small"></p>
+        </div>
+        <div id="phone-row"><i id="phone-dot"></i><span id="phone-state">Waiting for a phone…</span></div>
+        <div id="people"></div>
+        <p id="rec-state"></p>
+        <button id="rec-toggle" class="primary">▶ Start (Enter)</button>
+        <button id="rec-redo" class="small-btn" hidden>↺ Redo the previous video</button>
+        <p class="muted small">Move your phone slider <b>up</b> when the scene feels more hazardous and <b>down</b> when it feels
+          safe. Everything finished is saved. You can stop at any time and continue later<span class="only-local"> with your ID</span>.</p>
+      </div>
+      <div class="block" id="whole-block">
+        <h3>Label the whole video</h3>
+        <p class="muted small">Watch the clip (Space play/pause, ← → scrub), then <b>select every category</b> that occurs
+          in it (click or key toggles on/off). Press <b>Enter</b> to save and open the next unlabelled video; ◀ in the top bar goes back.</p>
+        <div id="whole-btns">
+          <button data-l="immediate" class="lv-immediate">Immediate hazard <span>N · 1</span></button>
+          <button data-l="latent" class="lv-latent">Latent Happening <span>L · 2</span></button>
+          <button data-l="latent_imaginative" class="lv-latent_imaginative">Latent imaginative <span>Shift+L · 3</span></button>
+          <button data-nh="normal" class="lv-none">No hazard · Normal <span>4</span></button>
+          <button data-nh="hazard_background" class="lv-nhbg">No hazard · Hazard Background <span>5</span></button>
+        </div>
+        <h4>Hazard types <span class="muted small">(tick all that occur)</span></h4>
+        <div id="whole-types"></div>
+        <input id="whole-other" placeholder="Describe the 'Other' hazard" hidden>
+        <p id="whole-state" class="muted"></p>
+        <button id="whole-done" class="done">✔ Done → next video (Enter)</button>
+      </div>
+      <div class="block" id="notes-block">
+        <label class="row" id="no-hazard-row"><input type="checkbox" id="no-hazard"> <b>No hazard in this video</b></label>
+        <textarea id="notes" rows="2" placeholder="Notes about this video (optional)"></textarea>
+      </div>
+
+      <div class="block">
+        <h3>Hazards</h3>
+        <div class="add-row">
+          <button id="btn-add-imm" class="btn-add lv-immediate" title="New IMMEDIATE hazard, start at current frame (N)">+ Immediate (N)</button>
+          <button id="btn-add-lat" class="btn-add lv-latent" title="New LATENT hazard, start at current frame (L)">+ Latent (L)</button>
+          <button id="btn-add-img" class="btn-add lv-latent_imaginative" title="New LATENT IMAGINATIVE hazard, start at current frame (Shift+L)">+ Imaginative (⇧L)</button>
+        </div>
+        <div id="hazards"></div>
+      </div>
+
+      <div class="block" id="box-tools">
+        <h3>Box tools <span class="muted small" id="sel-label"></span></h3>
+        <p class="muted small">Drag on the video to draw a box for the selected hazard. Drag inside it to move, drag a corner to resize.</p>
+        <div class="grid2">
+          <button id="t-track" class="primary" title="Track forward from this frame (T)">Track ▶ (T)</button>
+          <button id="t-trackback" title="Track backward from this frame (Shift+T)">◀ Track back (⇧T)</button>
+          <button id="t-interp" title="Fill gaps between boxes by linear interpolation (I)">Interpolate gaps (I)</button>
+          <button id="t-absent" title="Object not visible on this frame (V)">Not visible here (V)</button>
+          <button id="t-absent-run" title="Not visible from here until next box / end (Shift+V)">Not visible → (⇧V)</button>
+          <button id="t-del" title="Delete box on this frame (Delete)">Delete box (Del)</button>
+          <button id="t-clear-ahead" title="Remove auto/interpolated boxes after this frame">Clear auto after here</button>
+          <button id="t-prevkey" title="Jump to previous/next drawn box ( , / . )">◀ key ( , )</button>
+          <button id="t-nextkey">key ( . ) ▶</button>
+          <button id="t-nextmiss" title="Jump to next frame missing a box (M)">Next missing (M)</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <button id="btn-done" class="done">✔ Mark video complete</button>
+        <button id="btn-redo-pass" class="small-btn" title="Play the video again forward-only and mark hazards by holding Space">↺ Redo first pass</button>
+        <div id="problems"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ SEND (download kit) ============ -->
+<div id="send" class="overlay" hidden>
+  <div class="card help-card">
+    <button class="close" id="send-close">✕</button>
+    <h2>Send your ratings</h2>
+    <ol>
+      <li>A file named <b>hazard_ratings_….zip</b> was saved in your Downloads folder.</li>
+      <li>Send that file to the study team. <a class="send-link" target="_blank" rel="noopener" hidden>Open the upload page</a></li>
+      <li>Keep this study folder until the team confirms that your file arrived.</li>
+    </ol>
+    <p class="muted">You can continue rating later and send a new file. It contains everything, so nothing is counted twice.</p>
+  </div>
+</div>
+
+<!-- ============ HELP ============ -->
+<div id="help" class="overlay" hidden>
+  <div class="card help-card">
+    <button class="close" id="help-close">✕</button>
+    <div id="help-slider">
+      <h2>Hazard study with phones</h2>
+      <ol class="only-online">
+        <li>Scan the QR code in the right panel with your phone's camera. Your phone becomes the slider. It can use Wi-Fi or mobile data.
+            Do not share the code: it is only for you.</li>
+        <li>Press <b>Start</b> (Enter). The video plays forward only.</li>
+        <li>While it plays, slide <b>up</b> when the scene feels more hazardous and <b>down</b> when it feels safe (0–100 %).</li>
+        <li>At the end your rating is saved and the next video opens. A break is suggested from time to time.</li>
+        <li>You can stop at any time: press <b>Stop for now</b> on the phone, then <b>Log out</b> here. Log in again later to continue.
+            A video that was not finished is not saved and comes back later.</li>
+      </ol>
+      <ol class="only-local">
+        <li>Connect your phone to the <b>same Wi-Fi</b> as this computer and scan the QR code in the right panel. Several people can
+            scan it: everybody is recorded separately. (If the phone cannot open the page, university Wi-Fi may be blocking it:
+            use a phone <b>hotspot</b> for the computer and all phones.)</li>
+        <li>On the phone choose <b>I am new here</b> to get an ID, or enter the ID you already have. <b>Keep the ID</b>: it is the
+            only way to continue on another day or phone.</li>
+        <li>Press <b>Start</b> (Enter). The video plays forward only. With one phone, Start is also on the phone; with several,
+            only this screen controls the video.</li>
+        <li>While it plays, slide <b>up</b> when the scene feels more hazardous and <b>down</b> when it feels safe (0–100 %).</li>
+        <li>At the end the ratings are saved and the next video opens. The screen suggests a break from time to time. To stop,
+            press <b>Stop for now</b> on the phone. A video that was not finished is not saved and comes back later.</li>
+        <li>If a phone disconnects, the video pauses until it is back.</li>
+        <li class="only-download" hidden><b>When you are finished</b>, or want to send what you have so far: press
+            <b>Save my ratings to send</b> at the top and upload the zip file.</li>
+      </ol>
+      <p class="muted">Keys: Enter / Space start or pause · Esc pause · ? this help</p>
+    </div>
+    <div id="help-main">
+    <h2>How to annotate</h2>
+    <ol>
+      <li><b>First pass (forward only).</b> Press <b>Enter</b> to start. The video plays forward and you cannot scrub.
+          <b>Hold Space</b> while a hazard is present: a hazard is created from the frame you press to the frame you release.
+          Pick the level first with <b>N</b> (immediate), <b>L</b> (latent) or <b>Shift+L</b> (latent imaginative).
+          When the video reaches the end, everything below unlocks.</li>
+      <li><b>Review.</b> Now scrub freely (Space = play/pause again), fix each hazard's start/end with <b>[</b> <b>]</b>,
+          choose types, and add any hazard you missed.</li>
+      <li>If nothing hazardous happens, tick <b>No hazard in this video</b> and press <b>Mark video complete</b>.</li>
+      <li>Every hazard has one of three <b>levels</b>, each with its own <b>start</b> and <b>end</b>:
+        <ul>
+          <li><b>Immediate</b> (<b>N</b>): the ego driver must react <i>now</i> (brake, steer, slow down).</li>
+          <li><b>Latent</b> (<b>L</b>): a <i>visible</i> road user or object that could become dangerous but does not yet
+              require a reaction (pedestrian at the curb, car waiting to pull out, cyclist ahead in the lane).</li>
+          <li><b>Latent imaginative</b> (<b>Shift+L</b>): a hazard you <i>cannot see</i> but that the scene makes plausible
+              (someone stepping out from behind a parked bus, traffic hidden by a blind corner or a stopped truck).
+              Boxes are <b>optional</b>: box the occluder / region where it could appear if that helps.</li>
+        </ul>
+          Go to the first frame where the hazard applies and press the key for its level. This creates a hazard (H1, H2, …)
+          whose <b>start</b> is the current frame. Choose its <b>type</b>. If the same object is first latent and then
+          becomes immediate, make <b>two</b> hazards (the latent one ends where the immediate one starts).</li>
+      <li><b>Drag a box</b> tightly around the hazardous object on that frame, then press <b>T</b>. The tool follows the object automatically.</li>
+      <li>Tracking <b>stops by itself</b> if it loses the object. Draw the correct box on that frame
+          (or press <b>V</b> if the object is hidden / off screen) and press <b>T</b> again.
+          If a box is wrong anywhere, just redraw it and press <b>T</b>: auto boxes after it are replaced
+          up to your next drawn box.</li>
+      <li>Go to the last frame where the hazard still applies at that level and press <b>]</b> (set end).</li>
+      <li>Repeat for every other hazard: each one has its own ID, type, onset, end and boxes. Hazards may overlap in time.</li>
+      <li>Check the timeline (no red gaps) and press <b>Mark video complete</b>.</li>
+    </ol>
+    <h3>Keyboard</h3>
+    <table class="keys">
+      <tr><td>Space</td><td>play / pause</td><td>← / →</td><td>±1 frame</td></tr>
+      <tr><td>Shift + ← / →</td><td>±10 frames</td><td>Home / End</td><td>first / last frame</td></tr>
+      <tr><td>N / L / Shift+L</td><td>new immediate / latent / latent imaginative hazard (start = this frame)</td><td>1 … 9</td><td>select hazard H#</td></tr>
+      <tr><td>[ / ]</td><td>set onset / end of selected hazard to this frame</td><td>Shift + [ / ]</td><td>jump to onset / end</td></tr>
+      <tr><td>T / Shift+T</td><td>track forward / backward</td><td>I</td><td>interpolate gaps</td></tr>
+      <tr><td>V / Shift+V</td><td>not visible here / until next box</td><td>Delete</td><td>delete box on this frame</td></tr>
+      <tr><td>, / .</td><td>previous / next drawn box</td><td>M</td><td>next frame missing a box</td></tr>
+      <tr><td>Ctrl+Z / Ctrl+Y</td><td>undo / redo</td><td>Esc</td><td>stop tracking / playback</td></tr>
+    </table>
+    </div>
+  </div>
+</div>
+
+<div id="break" class="overlay" hidden>
+  <div class="card">
+    <h1>Time for a break ☕</h1>
+    <p id="break-min"></p>
+    <p>Look away from the screen, stand up, take a few minutes.<br>To stop for today, press <b>Stop for now</b> on your phone. Everything finished is saved.</p>
+    <button id="break-go" class="primary">Continue (Enter)</button>
+  </div>
+</div>
+
+<div id="over" class="overlay" hidden>
+  <div class="card"><p id="over-msg"></p><button id="over-go" class="primary">Use this window</button></div>
+</div>
+
+<div id="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hazard slider</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16181d">
+<link rel="stylesheet" href="/static/phone.css">
+</head>
+<body>
+<div id="join">
+  <h1>Hazard study</h1>
+  <button id="j-same" hidden></button>
+  <button id="j-new">I am new here</button>
+  <div class="or">or, if you already have an ID</div>
+  <input id="j-id" placeholder="e.g. P007-K4" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16">
+  <button id="j-go">Continue with my ID</button>
+  <p id="j-err"></p>
+</div>
+
+<div id="welcome" hidden>
+  <h1>Your ID is</h1>
+  <div id="w-id"></div>
+  <p><b>Write it down or take a screenshot.</b> You need it to continue on another day or on another phone.</p>
+  <button id="w-ok">I have saved it</button>
+</div>
+
+<div id="main" hidden>
+  <div id="status"><i id="dot"></i><span id="status-text">Connecting…</span><b id="my-id"></b></div>
+  <div id="video-line"></div>
+  <div id="track">
+    <div id="fill"></div>
+    <div id="thumb"></div>
+    <div id="ticks"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+    <div id="value">0<small>%</small></div>
+    <div id="cover" hidden></div>
+  </div>
+  <div id="buttons">
+    <button id="b-play" disabled>▶ Start</button>
+    <button id="b-stop">Stop for now</button>
+  </div>
+  <p id="hint">Slide <b>up</b> when the scene feels more hazardous, <b>down</b> when it feels safe. Keep your thumb on the slider while the video plays. It starts at 0 for every video and moves once the video plays.</p>
+</div>
+<script src="/static/phone.js"></script>
+</body>
+</html>

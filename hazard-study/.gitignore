@@ -1,0 +1,5 @@
+.venv/
+study/
+annotations/
+annotations_backups/
+__pycache__/

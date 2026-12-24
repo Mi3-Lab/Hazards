@@ -1,0 +1,5 @@
+flask>=2.3,<4
+opencv-python-headless>=4.9,<5
+numpy
+qrcode>=7.4,<9
+colorama
