@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hazard annotation progress</title>
+<meta name="claude:search" content="Annotation progress dashboard for a driving-hazard video study. Shows how many clips have been rated, by how many annotators, each annotator's progress, a map of every clip, and ratings over time. Dark lab-dashboard look with amber and teal.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14161a;--panel:#1e2128;--line:#363b46;--amber:#f2b705;--teal:#4fd1c5;--ink:#f5f3ee;--mute:#a9afba;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:28px 20px 48px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px}
+h1{font:600 clamp(24px,4vw,34px)/1.1 var(--mono);margin:0}
+h2{font:600 18px/1.3 var(--mono);margin:36px 0 12px}
+p{margin:0}.mute,footer{color:var(--mute);font-size:14px}
+.lane{height:2px;margin:18px 0 24px;background:repeating-linear-gradient(90deg,var(--amber) 0 18px,transparent 18px 34px)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border-radius:10px;padding:16px 18px}
+.card b{display:block;font:600 34px/1.15 var(--mono);color:var(--amber)}
+.card small{display:block;font-size:14px;color:var(--mute)}
+.who{display:grid;grid-template-columns:110px minmax(0,1fr) 150px;gap:4px 16px;align-items:center;width:100%;min-height:56px;margin-bottom:10px;padding:12px 18px;background:var(--panel);border:1px solid transparent;border-radius:10px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.who:hover{border-color:var(--line)}.who[aria-pressed=true]{border-color:var(--teal)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.who strong{font-family:var(--mono)}.who em{font:600 16px var(--mono);text-align:right}
+.who small{grid-column:2/-1;font-size:14px;color:var(--mute)}
+.bar{height:14px;border-radius:4px;background:#343944;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+#map{display:grid;grid-template-columns:repeat(auto-fill,minmax(17px,1fr));gap:3px}
+#map i{aspect-ratio:1;border-radius:3px;background:#343944}#map .a{background:var(--teal)}#map .b{background:var(--amber)}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 14px;font-size:14px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:7px;vertical-align:-2px}
+#tip{min-height:24px;margin-top:10px}
+svg{display:block;width:100%;height:280px}svg text{font:13px 'IBM Plex Sans',sans-serif;fill:var(--mute)}
+footer{margin-top:36px;max-width:75ch}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:14px}.card b{font-size:21px;white-space:nowrap}.who{grid-template-columns:minmax(0,1fr) auto}.who .bar{grid-column:1/-1;grid-row:2}.who small{grid-column:1/-1}}
+</style></head><body><main>
+<header><h1>Hazard annotation progress</h1><p class="mute" id="asof"></p></header>
+<div class="lane"></div>
+<div class="cards" id="cards"></div>
+<h2>Progress by annotator</h2>
+<div id="people"></div>
+<h2>Every clip in the study</h2>
+<div class="card"><div class="key" id="key"></div><div id="map"></div><p class="mute" id="tip"></p></div>
+<h2>Ratings completed over time</h2>
+<div class="card"><svg id="chart" role="img" aria-label="Cumulative ratings for each annotator over time"></svg></div>
+<footer id="foot"></footer>
+</main>
+<script>{
+const D=/*DATA*/null,$=i=>document.getElementById(i),N=D.clips.length,P=D.people;
+const tz='America/Los_Angeles',f=(t,o)=>new Date(t*1000).toLocaleString('en-US',{timeZone:tz,...o});
+const full=t=>f(t,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT';
+const pct=n=>(100*n/N).toFixed(1)+'%',all=P.flatMap(p=>p.r),first=Math.min(...all.map(r=>r[0])),last=Math.max(...all.map(r=>r[0]));
+const by=new Map(D.clips.map(c=>[c,[]]));P.forEach(p=>p.r.forEach(r=>by.get(r[1]).push(p.name)));
+const count=k=>[...by.values()].filter(x=>x.length>=k).length;
+$('asof').textContent='Latest rating: '+full(last);
+$('cards').innerHTML=[[P.length,P.length==1?'annotator':'annotators'],[count(1)+' / '+N,'clips rated at least once ('+pct(count(1))+')'],[count(2)+' / '+N,'clips rated by 2 or more annotators ('+pct(count(2))+')'],[all.length,'ratings in total']].map(([a,b])=>`<div class="card"><b>${a}</b><small>${b}</small></div>`).join('');
+$('people').innerHTML=P.map((p,i)=>`<button class="who" id="who${i}" aria-pressed="false"><strong>${p.name}</strong><span class="bar"><i style="width:${100*p.r.length/N}%"></i></span><em>${p.r.length} / ${N}</em><small>${pct(p.r.length)} done, ${N-p.r.length} clips left. ${(p.r.reduce((s,r)=>s+r[2],0)/60).toFixed(1)} min of video rated. Last rating ${full(p.r.at(-1)[0])}.</small></button>`).join('');
+let sel=-1;
+const map=()=>{const one=sel>=0&&P[sel].name;
+ $('key').innerHTML=(one?[['var(--teal)','Rated by '+one],['#343944','Not yet rated by '+one]]:[['var(--amber)','Rated by 2 or more'],['var(--teal)','Rated by 1'],['#343944','Not rated yet']]).map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+ $('map').innerHTML=D.clips.map(c=>{const w=by.get(c),n=one?+w.includes(one):Math.min(w.length,2);return `<i data-c="${c}" class="${['','a','b'][n]}"></i>`}).join('');
+ $('tip').textContent='Point at or tap a square to see its clip number. Select an annotator above to see only their clips.';
+ P.forEach((_,i)=>$('who'+i).setAttribute('aria-pressed',i==sel))};
+P.forEach((_,i)=>$('who'+i).onclick=()=>{sel=sel==i?-1:i;map()});
+const tip=e=>{const c=e.target.dataset.c;if(c)$('tip').textContent=`Clip ${c}: `+(by.get(+c).length?'rated by '+by.get(+c).join(', '):'not rated yet')};
+$('map').onpointerover=tip;$('map').onclick=tip;map();
+const col=['#4fd1c5','#f2b705','#a99cf5','#f08372','#5fb0e8','#6fcf97'];
+const draw=()=>{const W=$('chart').clientWidth,H=280,L=34,R=86,T=12,B=30,span=Math.max(last-first,60),top=Math.max(...P.map(p=>p.r.length));
+ const step=[1,2,5,10,20,50,100,200].find(s=>top/s<=5),max=Math.ceil(top/step)*step,x=t=>L+(W-L-R)*(t-first)/span,y=n=>H-B-(H-T-B)*n/max;let s='';
+ for(let n=0;n<=max;n+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${y(n)}" y2="${y(n)}" stroke="#363b46"/><text x="${L-8}" y="${y(n)+4}" text-anchor="end">${n}</text>`;
+ const k=W<560?2:4;for(let i=0;i<=k;i++){const t=first+span*i/k;s+=`<text x="${x(t)}" y="${H-8}" text-anchor="${i?'middle':'start'}">${f(t,span>1.3e5?{month:'short',day:'numeric'}:{hour:'numeric',minute:'2-digit'})}</text>`}
+ let prev=-99;P.forEach((p,i)=>{let d=`M${x(p.r[0][0])} ${y(0)}`;p.r.forEach((r,j)=>d+=`H${x(r[0])}V${y(j+1)}`);d+=`H${W-R}`;const ty=Math.max(y(p.r.length)+4,prev+17);prev=ty;
+  s+=`<path d="${d}" fill="none" stroke="${col[i%6]}" stroke-width="2.5"/><text x="${W-R+8}" y="${ty}" style="fill:${col[i%6]};font-weight:600">${p.name} ${p.r.length}</text>`});
+ $('chart').innerHTML=s};
+const ro=new ResizeObserver(draw);ro.observe($('chart'));
+$('foot').textContent=`Progress is measured against all ${N} clips for each annotator.`+(D.tests?` ${D.tests} practice ratings from test IDs are left out.`:'')+' Hazard scores are not shown, because annotators should rate independently until they have finished.';
+}</script></body></html>
